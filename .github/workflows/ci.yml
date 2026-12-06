@@ -49,8 +49,27 @@ jobs:
       - name: Baixar o codigo
         uses: actions/checkout@v7
 
-      - name: Montar a imagem
-        run: docker build -t quizcord .
+      - name: Preparar a pasta data e um .env de teste
+        run: |
+          mkdir data
+          sudo chown 1000:1000 data
+          echo "DISCORD_TOKEN=token-falso" > .env
 
-      - name: Conferir que o bot importa
-        run: docker run --rm quizcord python -c "import quizcord.bot"
+      - name: Subir com docker compose
+        run: docker compose up -d --build
+
+      - name: Esperar o bot tentar entrar no Discord
+        run: sleep 20
+
+      - name: Mostrar o log do bot
+        run: docker compose logs
+
+      - name: Conferir que o banco foi criado no volume
+        run: test -f data/quizcord.db
+
+      - name: Conferir que o bot leu o token e chamou o Discord
+        run: docker compose logs | grep -q "Improper token"
+
+      - name: Desligar
+        if: always()
+        run: docker compose down
