@@ -1,0 +1,22 @@
+[
+  {
+    "enunciado": "Qual é a capital da França?",
+    "tipo": "botoes",
+    "alternativas": ["Paris", "Roma", "Lima"],
+    "correta": 0,
+    "pontos": 1
+  },
+  {
+    "enunciado": "Qual planeta é conhecido como planeta vermelho?",
+    "tipo": "lista",
+    "alternativas": ["Vênus", "Marte", "Júpiter", "Saturno", "Mercúrio", "Netuno"],
+    "correta": 1,
+    "pontos": 2
+  },
+  {
+    "enunciado": "Quem pintou a Mona Lisa?",
+    "tipo": "texto",
+    "respostas_aceitas": ["Leonardo da Vinci", "da Vinci", "Leonardo"],
+    "pontos": 3
+  }
+]

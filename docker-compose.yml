@@ -1,0 +1,9 @@
+services:
+  quizcord:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_PATH: /app/data/quizcord.db
+    volumes:
+      - ./data:/app/data

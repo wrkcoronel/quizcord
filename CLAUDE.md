@@ -36,39 +36,27 @@ Desenvolvimento local: o autor usa Windows com WSL (Ubuntu). Rodar com `venv` di
 
 ## Modelo de dados
 
-```sql
-CREATE TABLE perguntas (
-  id               INTEGER PRIMARY KEY,
-  enunciado        TEXT    NOT NULL,
-  alternativas     TEXT    NOT NULL,  -- JSON: lista de strings (2 a 5)
-  resposta_correta INTEGER NOT NULL,  -- índice na lista de alternativas
-  pontos           INTEGER NOT NULL DEFAULT 1,
-  ativa            INTEGER NOT NULL DEFAULT 1,
-  criada_em        TEXT    NOT NULL DEFAULT (datetime('now'))
-);
+O SQL fica em `src/quizcord/migrations/001_inicial.sql`. Tabelas:
 
-CREATE TABLE respostas (
-  id            INTEGER PRIMARY KEY,
-  pergunta_id   INTEGER NOT NULL REFERENCES perguntas(id),
-  guild_id      TEXT    NOT NULL,
-  usuario_id    TEXT    NOT NULL,     -- ID do Discord (snowflake) como texto
-  resposta      INTEGER NOT NULL,
-  acertou       INTEGER NOT NULL,
-  pontos        INTEGER NOT NULL,     -- pontos ganhos nesta resposta (0 se errou)
-  respondido_em TEXT    NOT NULL DEFAULT (datetime('now')),
-  UNIQUE (pergunta_id, guild_id, usuario_id)
-);
-```
+| Tabela | Guarda |
+|---|---|
+| `perguntas` | Enunciado, `tipo` (`botoes`, `lista`, `texto`), alternativas ou respostas aceitas, pontos, `repetir_se_errar`, `ativa` |
+| `respostas` | Cada resposta dada: pergunta, servidor, jogador, se acertou e os pontos ganhos |
+| `ajustes` | Pontos dados ou tirados por um admin, com motivo e quem fez |
+| `servidores` | Por servidor: marcadores da temporada e `limite_de_pontos` |
 
 Decisões:
 
-- **Não existe tabela de saldo.** Pontuação total = `SUM(pontos)` em `respostas`; ranking = mesmo `SUM` com `GROUP BY usuario_id`. Fonte única da verdade, nada para dessincronizar.
-- `pontos` é gravado na resposta (e não só lido de `perguntas`) para que mudar o valor de uma pergunta não reescreva o histórico.
-- O `UNIQUE` garante no banco que ninguém responde a mesma pergunta duas vezes, inclusive com dois cliques simultâneos. Tratar o `IntegrityError` como "já respondeu".
-- `guild_id` já existe para não travar o bot num servidor só, mesmo que a v1 rode em um.
-- Ativar `PRAGMA foreign_keys = ON` e `PRAGMA journal_mode = WAL` ao abrir a conexão.
-- Migrações: arquivos SQL numerados em `migrations/` aplicados na inicialização, controlados por `PRAGMA user_version`. Sem ferramenta externa.
-
+- **Não existe tabela de saldo.** Total = soma de `respostas.pontos` + soma de `ajustes.pontos` da temporada atual. Fonte única da verdade.
+- `pontos` é gravado na resposta para que mudar o valor de uma pergunta não reescreva o histórico.
+- **Pergunta encerrada para o jogador:** ele acertou, ou errou e a pergunta tem `repetir_se_errar = 0`. Encerrada nunca volta no `/quiz`. Quando repete, o bot não mostra a resposta certa ao errar.
+- **Temporada:** `/placar zerar` não apaga nada. Grava em `servidores` o maior `id` de `respostas` e de `ajustes`. Só conta o que vem depois. Se o admin liberar as perguntas, `perguntas_desde_resposta` também avança e as respostas antigas deixam de encerrar perguntas.
+- **Ajustes** podem deixar o total negativo. Negativado continua jogando.
+- **Limite:** quem chega em `limite_de_pontos` não recebe mais perguntas. Um acerto que passaria do teto ganha só até o teto. Ajuste de admin pode passar do limite.
+- **Duas respostas ao mesmo tempo:** a checagem e o `INSERT` rodam sem `await` entre eles, numa conexão só. No discord.py isso é atômico. Não há `UNIQUE`, porque perguntas que repetem precisam de várias linhas.
+- `guild_id` existe para não travar o bot num servidor só.
+- `PRAGMA foreign_keys = ON` e `PRAGMA journal_mode = WAL` ao abrir a conexão.
+- Migrações: arquivos SQL numerados aplicados na inicialização, controlados por `PRAGMA user_version`.
 ## Escopo da v1
 
 Jogador:
@@ -81,14 +69,16 @@ Admin (restrito por cargo configurável, padrão via env `ADMIN_ROLE_ID`, ou per
 - `/pergunta listar`
 - `/pergunta desativar <id>` — desativa em vez de apagar, para não quebrar o histórico.
 - `/pergunta importar` — importa um JSON anexado (para o K.O carregar as perguntas do livro de uma vez).
+- `/placar ajustar`, `definir`, `definir-todos`, `zerar`, `limite` — mexer nos pontos. `definir-todos` e `zerar` pedem confirmação por botão.
 
-Fora da v1: painel web, temporadas/reset de pontos, tempo limite, perguntas de texto livre, múltiplos idiomas.
+Tipos de pergunta (decidido com o autor): `botoes` (2 a 5 alternativas), `lista` (2 a 25, menu de seleção) e `texto` (resposta digitada, comparada sem acento, sem maiúscula e sem espaço sobrando contra `respostas_aceitas`).
+
+Fora da v1: painel web, tempo limite, múltiplos idiomas.
 
 ## Pontos em aberto (perguntar ao K.O, não decidir sozinho)
 
 - Resposta efêmera ou pública no canal?
 - Todas as perguntas valem o mesmo ou têm peso?
-- Os pontos zeram em algum momento (temporada)?
 - Sistema operacional do servidor dele e se já usa Docker.
 
 ## Estrutura sugerida
@@ -99,13 +89,13 @@ quizcord/
 │   ├── __main__.py        # entrypoint: python -m quizcord
 │   ├── bot.py             # client, carregamento dos cogs, sync de comandos
 │   ├── config.py          # leitura de env
-│   ├── db.py              # conexão, migrações
+│   ├── db.py              # conexão, migrações (SQL em src/quizcord/migrations/)
+│   ├── modelos.py         # Pergunta, NovaPergunta e validação
 │   ├── repositorio.py     # queries (perguntas, respostas, ranking)
 │   ├── pontuacao.py       # regra de negócio PURA, sem Discord nem banco
 │   └── cogs/
 │       ├── jogador.py
 │       └── admin.py
-├── migrations/001_inicial.sql
 ├── data/perguntas.exemplo.json
 ├── tests/
 ├── Dockerfile
@@ -120,7 +110,8 @@ Princípio: a regra de pontuação (`pontuacao.py`) e o acesso a dados (`reposit
 ## Testes mínimos
 
 - Acerto soma os pontos da pergunta; erro soma 0.
-- Responder duas vezes a mesma pergunta é recusado (inclusive via `UNIQUE`).
+- Pergunta encerrada (acertou, ou errou sem repetir) é recusada e não volta no sorteio.
+- Zerar não apaga histórico; liberar ou não as perguntas funciona; ajuste pode deixar negativo; limite corta o ganho.
 - Ranking ordena por pontos e desempata de forma determinística (quem chegou primeiro ao total).
 - `/quiz` nunca entrega pergunta inativa nem já respondida pelo usuário.
 - Importação de JSON valida formato (índice da resposta dentro da lista, 2 a 5 alternativas).
