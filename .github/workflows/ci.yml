@@ -40,3 +40,17 @@ jobs:
 
       - name: Testes (pytest)
         run: pytest -q
+
+  docker:
+    name: docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v7
+
+      - name: Montar a imagem
+        run: docker build -t quizcord .
+
+      - name: Conferir que o bot importa
+        run: docker run --rm quizcord python -c "import quizcord.bot"
