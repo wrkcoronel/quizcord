@@ -1,0 +1,23 @@
+# Segredos
+.env
+
+# Banco e dados reais (as perguntas do livro não entram no repo)
+data/*
+!data/perguntas.exemplo.json
+*.db
+*.db-*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
