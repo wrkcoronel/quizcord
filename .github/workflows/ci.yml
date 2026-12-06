@@ -51,7 +51,7 @@ jobs:
 
       - name: Preparar a pasta data e um .env de teste
         run: |
-          mkdir data
+          mkdir -p data
           sudo chown 1000:1000 data
           echo "DISCORD_TOKEN=token-falso" > .env
 
