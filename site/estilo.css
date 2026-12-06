@@ -262,6 +262,100 @@ code {
   flex-wrap: wrap;
 }
 
+.hero-produto {
+  position: relative;
+  padding-bottom: 120px;
+}
+
+.perfil {
+  position: absolute;
+  right: -16px;
+  bottom: 0;
+  width: 280px;
+  background: #111214;
+  color: #dbdee1;
+  border-radius: 12px;
+  box-shadow: var(--sombra-forte);
+  overflow: hidden;
+}
+
+.perfil-banner {
+  display: block;
+  width: 100%;
+  height: 99px;
+  object-fit: cover;
+}
+
+.perfil-foto {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin: -46px 0 0 16px;
+  border: 6px solid #111214;
+  border-radius: 50%;
+  background: #111214;
+}
+
+.perfil-foto img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.perfil-online {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 22px;
+  height: 22px;
+  border: 5px solid #111214;
+  border-radius: 50%;
+  background: #23a55a;
+}
+
+.perfil-corpo {
+  padding: 8px 16px 16px;
+}
+
+.perfil-nome {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f2f3f5;
+}
+
+.perfil-tag {
+  margin: 2px 0 16px;
+  font-size: 0.9rem;
+}
+
+.perfil-botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px;
+  border: 1px solid #3f4147;
+  border-radius: 8px;
+  background: #1e1f22;
+  color: #f2f3f5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.perfil-botao:hover {
+  background: #2b2d31;
+}
+
+.perfil-botao svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
 .janela {
   background: #313338;
   color: #dbdee1;
@@ -281,10 +375,42 @@ code {
 }
 
 .janela-barra span {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #4e5058;
+}
+
+.janela-barra span {
+  display: flex;
+}
+
+.janela-barra svg {
+  width: 100%;
+  height: 100%;
+}
+
+.janela-barra .traco {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.janela-barra .cheio {
+  fill: rgba(0, 0, 0, 0.55);
+}
+
+.janela-barra span:nth-child(1) {
+  background: #ff5f57;
+}
+
+.janela-barra span:nth-child(2) {
+  background: #febc2e;
+}
+
+.janela-barra span:nth-child(3) {
+  background: #28c840;
 }
 
 .janela-barra p {
@@ -383,7 +509,7 @@ code {
 
 .grade {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 24px;
 }
 
@@ -541,6 +667,57 @@ code {
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .hero-produto {
+    padding-bottom: 0;
+  }
+
+  .perfil {
+    position: static;
+    margin: 24px auto 0;
+  }
+}
+
+.hero-conteudo > *,
+.duas-colunas > * {
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .barra-conteudo .botao.pequeno {
+    display: none;
+  }
+
+  .hero-conteudo {
+    padding: 48px 20px 64px;
+  }
+
+  .secao-conteudo {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .tabela-comandos {
+    padding: 20px;
+  }
+
+  .tabela-comandos dl {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .tabela-comandos dd {
+    margin-bottom: 12px;
+  }
+
+  .terminal {
+    padding: 16px;
+    font-size: 0.8rem;
+  }
+
+  .alternativas {
+    flex-wrap: wrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -583,7 +760,7 @@ code {
 
 .grade-comandos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 24px;
   align-items: start;
 }
