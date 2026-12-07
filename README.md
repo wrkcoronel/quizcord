@@ -9,6 +9,8 @@ Bot de quiz para Discord com pontos e ranking.
 [![CI](https://github.com/wrkcoronel/quizcord/actions/workflows/ci.yml/badge.svg)](https://github.com/wrkcoronel/quizcord/actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
+[![Docker](https://img.shields.io/badge/docker-compose-blue.svg)](docker-compose.yml)
+[![SQLite](https://img.shields.io/badge/banco-SQLite-blue.svg)](https://www.sqlite.org/)
 
 [Site](https://wrkcoronel.github.io/quizcord/)
 
