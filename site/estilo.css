@@ -837,3 +837,16 @@ code {
   font-weight: 600;
   color: var(--link);
 }
+
+.print-em-uso {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: var(--sombra-forte);
+}
+
+#em-uso .secao-subtitulo {
+  margin-bottom: 0;
+}
