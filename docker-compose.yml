@@ -2,6 +2,9 @@ services:
   quizcord:
     build: .
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
     env_file: .env
     environment:
       DATABASE_PATH: /app/data/quizcord.db
