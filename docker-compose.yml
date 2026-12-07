@@ -1,7 +1,10 @@
 services:
   quizcord:
-    build: .
+    image: ghcr.io/wrkcoronel/quizcord:1.1.0
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
     env_file: .env
     environment:
       DATABASE_PATH: /app/data/quizcord.db
