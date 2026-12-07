@@ -1,6 +1,6 @@
 services:
   quizcord:
-    build: .
+    image: ghcr.io/wrkcoronel/quizcord:1.1.0
     restart: unless-stopped
     read_only: true
     tmpfs:

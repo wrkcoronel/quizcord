@@ -1,0 +1,6 @@
+# Para desenvolvimento e para o CI: constroi a imagem a partir do codigo.
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+services:
+  quizcord:
+    image: quizcord:dev
+    build: .

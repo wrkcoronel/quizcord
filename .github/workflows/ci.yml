@@ -57,20 +57,20 @@ jobs:
           echo "DISCORD_TOKEN=token-falso" > .env
 
       - name: Subir com docker compose
-        run: docker compose up -d --build
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 
       - name: Esperar o bot tentar entrar no Discord
         run: sleep 20
 
       - name: Mostrar o log do bot
-        run: docker compose logs
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml logs
 
       - name: Conferir que o banco foi criado no volume
         run: test -f data/quizcord.db
 
       - name: Conferir que o bot leu o token e chamou o Discord
-        run: docker compose logs | grep -q "Improper token"
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml logs | grep -q "Improper token"
 
       - name: Desligar
         if: always()
-        run: docker compose down
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml down
