@@ -66,14 +66,14 @@ Zerar o placar só marca a partir de onde contar, sem apagar nada.
 
 ## Como rodar
 
-Precisa do Docker com o Compose.
+Precisa do Docker com o Compose. No servidor só vão o `docker-compose.yml` e o `.env`.
 
 ```bash
-git clone https://github.com/wrkcoronel/quizcord.git
-cd quizcord
-cp .env.example .env    # coloque o DISCORD_TOKEN
+mkdir quizcord && cd quizcord
+curl -O https://raw.githubusercontent.com/wrkcoronel/quizcord/main/docker-compose.yml
+curl -o .env https://raw.githubusercontent.com/wrkcoronel/quizcord/main/.env.example   # coloque o DISCORD_TOKEN
 mkdir -p data
-docker compose up -d --build
+docker compose up -d
 ```
 
 O banco fica em `data/quizcord.db`.
@@ -82,12 +82,29 @@ A pasta `data` precisa aceitar escrita do usuário 1000, que roda o bot.
 Para importar perguntas, use `/pergunta importar` com um JSON no formato de
 `data/perguntas.exemplo.json`.
 
+## Atualizar
+
+```bash
+cp data/quizcord.db data/quizcord-antes-X.Y.Z.db   # backup
+# troque a versão da imagem no docker-compose.yml para X.Y.Z
+docker compose pull && docker compose up -d
+```
+
+O banco é atualizado sozinho ao subir, mas não volta sozinho. Para desfazer,
+volte a versão antiga no `docker-compose.yml` e restaure o backup.
+
 ## Desenvolvimento
 
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt -e .    # no Windows: .venv\Scripts\pip
 .venv/bin/python -m quizcord
+```
+
+Para testar a imagem construída a partir do código:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 ```
 
 Antes de cada commit:
